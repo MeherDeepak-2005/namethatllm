@@ -1,0 +1,50 @@
+{
+  "sha256": "cfe47039a49c2054995673eb6221da68bd5b712581b46be11cef73f727dc054f",
+  "parts": [
+    {
+      "file": "part-001.csv",
+      "rows": 45392,
+      "sha256": "0c4d55a1c6f2b19826ef4146e637a1695a020a73b4867d004d580fee3d5d7a2d"
+    },
+    {
+      "file": "part-002.csv",
+      "rows": 45275,
+      "sha256": "611f566a45a418144b8676a37981a0f2ae500e719cc1c74ebcb963eba5b6adca"
+    },
+    {
+      "file": "part-003.csv",
+      "rows": 43939,
+      "sha256": "9e955f3178c8e195b5d547000ba5095edbc82ec2034040c8b6e328aa1a127692"
+    },
+    {
+      "file": "part-004.csv",
+      "rows": 46836,
+      "sha256": "5e4ce2d2ef3b0e5700718492ceff44225f20f01fbc3dcd54aa1e4b09bb455051"
+    },
+    {
+      "file": "part-005.csv",
+      "rows": 46288,
+      "sha256": "2305afd54281ba8679006ec8ad293ae1463c02e7fdada6f6d3359b15adf66f89"
+    },
+    {
+      "file": "part-006.csv",
+      "rows": 45259,
+      "sha256": "fe1bbafee69bd37a54c5bf126f93385863e12d390b0e4d6d65b5b3bcb6655455"
+    },
+    {
+      "file": "part-007.csv",
+      "rows": 44982,
+      "sha256": "191ad0d9786f2fa4200e374f202daa24b9256ed637f76a30d578ba5b875168cd"
+    },
+    {
+      "file": "part-008.csv",
+      "rows": 45117,
+      "sha256": "5d6691f9b5131072bbed7c2d2551a894253d12fad4d0b924154170df9d870bed"
+    },
+    {
+      "file": "part-009.csv",
+      "rows": 2464,
+      "sha256": "8afa798e75f42ea61a7c53608351aa6e63b6bc18cfbb9d477b002505e33a2207"
+    }
+  ]
+}

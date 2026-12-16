@@ -1,0 +1,19 @@
+{
+  "id": "meherdeepak2005/namethatllm-corr-exp4-logsumexp",
+  "title": "namethatllm-corr-exp4-logsumexp",
+  "code_file": "infer.ipynb",
+  "language": "python",
+  "kernel_type": "notebook",
+  "is_private": true,
+  "enable_gpu": false,
+  "enable_tpu": false,
+  "enable_internet": false,
+  "dataset_sources": [
+    "meherdeepak2005/namethatllm-exp4-corr-probe"
+  ],
+  "competition_sources": [
+    "name-that-llm"
+  ],
+  "kernel_sources": [],
+  "model_sources": []
+}

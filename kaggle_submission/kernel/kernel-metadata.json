@@ -1,0 +1,19 @@
+{
+  "id": "meherdeepak2005/namethatllm-exp5-cosface-gem-infer",
+  "title": "namethatllm-exp5-cosface-gem-infer",
+  "code_file": "infer.ipynb",
+  "language": "python",
+  "kernel_type": "notebook",
+  "is_private": true,
+  "enable_gpu": false,
+  "enable_tpu": false,
+  "enable_internet": false,
+  "dataset_sources": [
+    "meherdeepak2005/namethatllm-exp5-cosface-gem"
+  ],
+  "competition_sources": [
+    "name-that-llm"
+  ],
+  "kernel_sources": [],
+  "model_sources": []
+}

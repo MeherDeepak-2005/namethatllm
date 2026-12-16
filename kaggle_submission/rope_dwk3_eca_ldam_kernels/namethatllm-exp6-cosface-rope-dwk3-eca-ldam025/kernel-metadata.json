@@ -1,0 +1,19 @@
+{
+  "id": "meherdeepak2005/namethatllm-exp6-cosface-rope-dwk3-eca-ldam025",
+  "title": "namethatllm-exp6-cosface-rope-dwk3-eca-ldam025",
+  "code_file": "infer.ipynb",
+  "language": "python",
+  "kernel_type": "notebook",
+  "is_private": true,
+  "enable_gpu": false,
+  "enable_tpu": false,
+  "enable_internet": false,
+  "dataset_sources": [
+    "meherdeepak2005/namethatllm-exp6-rope-dwk3-eca-ldam"
+  ],
+  "competition_sources": [
+    "name-that-llm"
+  ],
+  "kernel_sources": [],
+  "model_sources": []
+}

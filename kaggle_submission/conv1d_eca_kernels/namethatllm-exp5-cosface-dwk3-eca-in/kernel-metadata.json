@@ -1,0 +1,19 @@
+{
+  "id": "meherdeepak2005/namethatllm-exp5-cosface-dwk3-eca-in",
+  "title": "namethatllm-exp5-cosface-dwk3-eca-in",
+  "code_file": "infer.ipynb",
+  "language": "python",
+  "kernel_type": "notebook",
+  "is_private": true,
+  "enable_gpu": false,
+  "enable_tpu": false,
+  "enable_internet": false,
+  "dataset_sources": [
+    "meherdeepak2005/namethatllm-exp5-conv1d-eca"
+  ],
+  "competition_sources": [
+    "name-that-llm"
+  ],
+  "kernel_sources": [],
+  "model_sources": []
+}
