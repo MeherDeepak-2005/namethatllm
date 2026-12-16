@@ -1015,6 +1015,7 @@ def run_rope_experiment(
     dev_csrs: Optional[Dict[str, Optional[DeviceCSR]]] = None,
     run_idx: int = 1,
     total_runs: int = 1,
+    samples_per_epoch: Optional[int] = None,
 ) -> Dict[str, Any]:
     use_es = args.patience > 0
     run_stem = build_rope_run_stem(cfg, args)
@@ -1313,7 +1314,7 @@ def run_rope_experiment(
             va_s = summarize_sim_np(va_sim.numpy(), pair_masks_np, model_to_idx)
 
             off_s: Optional[Dict[str, Any]] = None
-            if official_val_csr is not None and args.exact_epoch_centroids:
+            if official_val_csr is not None and args.exact_epoch_centroids and split_stats.get("val_mode") != "outer_fold":
                 off_cent = compute_split_centroids_rope(
                     active_weight=active_weight,
                     seq_encoder=seq_encoder,
@@ -1462,7 +1463,14 @@ def run_rope_experiment(
         t0 = time.perf_counter()
         seq_encoder.train()
         head.train()
-        perm = rng_batch.permutation(n_train)
+        # Experiment 7 compares subsets at a fixed number of sampled passages.
+        if samples_per_epoch is None:
+            perm = rng_batch.permutation(n_train)
+        else:
+            perm = np.concatenate([
+                rng_batch.permutation(n_train)
+                for _ in range(math.ceil(samples_per_epoch / n_train))
+            ])[:samples_per_epoch]
         prev_w = active_weight.detach().clone() if args.log_update_norm else None
         loss_sum_t = torch.zeros((), device=device, dtype=torch.float32)
         grad_norm_sum_t = torch.zeros((), device=device, dtype=torch.float32)
@@ -1470,8 +1478,8 @@ def run_rope_experiment(
         running_tr_cnts = torch.zeros(n_classes, device=device, dtype=torch.float32)
         n_batches = 0
 
-        for start in range(0, n_train, args.batch_size):
-            end = min(start + args.batch_size, n_train)
+        for start in range(0, len(perm), args.batch_size):
+            end = min(start + args.batch_size, len(perm))
             macro_n = end - start
             if macro_n < 32:
                 continue
@@ -1773,6 +1781,11 @@ def run_rope_experiment(
         else None
     )
 
+    if split_stats.get("val_mode") == "outer_fold":
+        np.savez_compressed(args.out_dir / f"{run_stem}_oof.npz",
+                            scores=(z_off @ final_tr_cent.T).numpy(),
+                            labels=y_off_np, models=np.asarray(models))
+
     # 2. Trained Head scoring
     with torch.no_grad():
         va_head_scores = final_head.cosine_scores(z_va).numpy()
@@ -1904,6 +1917,7 @@ def run_rope_experiment(
     conv_cfg_dict = final_conv_block.config_dict()
     eca_k_eff = conv_cfg_dict["eca_kernel_size"]
     summary_record: Dict[str, Any] = {
+        "split_stats": split_stats,
         "experiment": "experiment_6",
         "variant_id": cfg.variant_id,
         "run_stem": run_stem,
@@ -1970,7 +1984,7 @@ def run_rope_experiment(
         "has_train_head": True,
         "uses_frozen_etf": False,
         "dataset": str(DATA_PATH.name),
-        "val_mode": args.val_mode,
+        "val_mode": split_stats.get("val_mode", args.val_mode),
         "val_frac": args.val_frac,
         "split_seed": args.split_seed,
         "split_stats": split_stats,
@@ -2112,7 +2126,8 @@ def write_experiment_6_reports(
     lines: List[str] = [
         "# Experiment #6 Evaluation Report — RoPE + Residual DWConv1D (+ECA, BF16-Optimized)",
         "",
-        "- **Evaluation**: All 68,605 unseen-prompt val passages + 539 official-val passages",
+        f"Validation passages {records[0].get('split_stats', {}).get('val_rows', 'unknown')} · "
+        f"Official passages {records[0].get('split_stats', {}).get('official_val_rows', 'unknown')}",
         "",
         "## 1. Results vs Matched Experiment #5 Baselines (Nearest Train Centroid)",
         "",
@@ -2123,7 +2138,8 @@ def write_experiment_6_reports(
         records, key=lambda x: x["eval_centroid_val"]["balanced_acc"], reverse=True
     )
     for r in sorted_records:
-        ref = EXP5_BASELINE_REFERENCE.get(r["variant_id"], {})
+        ref = ({} if r.get("split_stats", {}).get("val_mode") == "outer_fold"
+               else EXP5_BASELINE_REFERENCE.get(r["variant_id"], {}))
         c_va = r["eval_centroid_val"]
         c_off = r["eval_centroid_official_val"] or {}
         d_bal = _fmt_delta_pp(c_va["balanced_acc"], ref.get("val_bal_cent"))

@@ -6,3 +6,6 @@ pyarrow
 tokenizers
 torch
 transformers
+
+scikit-learn
+threadpoolctl

@@ -42,3 +42,5 @@ After updating the combined file, run `python3 scripts/training_csv.py split`
 and commit the parts and manifest together. GitHub Actions checks Python
 syntax and CSV integrity on pushes and pull requests. Keep this repository
 private pending review of competition and external dataset redistribution terms.
+
+[Local validation and public leaderboard audit](docs/validation.md)

@@ -17,3 +17,9 @@ __pycache__/
 /kaggle_submission/dry_run*
 /kaggle_submission/*dataset/*
 !/kaggle_submission/*dataset/dataset-metadata.json
+
+# Local validation replays contain competition text and row predictions
+/plots/lb_validation/*.npy
+/plots/lb_validation/rows.csv.gz
+/plots/lb_validation/panels.csv
+/plots/lb_validation/official_oof.csv

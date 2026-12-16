@@ -1,0 +1,107 @@
+[
+  {
+    "draw": 101,
+    "level": 125,
+    "rows": 37117,
+    "prompts": 6890,
+    "smallest_class": 571
+  },
+  {
+    "draw": 101,
+    "level": 250,
+    "rows": 74239,
+    "prompts": 13890,
+    "smallest_class": 1144
+  },
+  {
+    "draw": 101,
+    "level": 500,
+    "rows": 148470,
+    "prompts": 27026,
+    "smallest_class": 2321
+  },
+  {
+    "draw": 101,
+    "level": 750,
+    "rows": 222713,
+    "prompts": 40337,
+    "smallest_class": 3482
+  },
+  {
+    "draw": 101,
+    "level": 1000,
+    "rows": 296947,
+    "prompts": 51264,
+    "smallest_class": 4428
+  },
+  {
+    "draw": 102,
+    "level": 125,
+    "rows": 37119,
+    "prompts": 6718,
+    "smallest_class": 586
+  },
+  {
+    "draw": 102,
+    "level": 250,
+    "rows": 74247,
+    "prompts": 13453,
+    "smallest_class": 1156
+  },
+  {
+    "draw": 102,
+    "level": 500,
+    "rows": 148473,
+    "prompts": 24624,
+    "smallest_class": 2081
+  },
+  {
+    "draw": 102,
+    "level": 750,
+    "rows": 222712,
+    "prompts": 37955,
+    "smallest_class": 3235
+  },
+  {
+    "draw": 102,
+    "level": 1000,
+    "rows": 296947,
+    "prompts": 51264,
+    "smallest_class": 4428
+  },
+  {
+    "draw": 103,
+    "level": 125,
+    "rows": 37117,
+    "prompts": 6878,
+    "smallest_class": 550
+  },
+  {
+    "draw": 103,
+    "level": 250,
+    "rows": 74241,
+    "prompts": 13535,
+    "smallest_class": 1152
+  },
+  {
+    "draw": 103,
+    "level": 500,
+    "rows": 148469,
+    "prompts": 24581,
+    "smallest_class": 2086
+  },
+  {
+    "draw": 103,
+    "level": 750,
+    "rows": 222719,
+    "prompts": 37867,
+    "smallest_class": 3264
+  },
+  {
+    "draw": 103,
+    "level": 1000,
+    "rows": 296947,
+    "prompts": 51264,
+    "smallest_class": 4428
+  }
+]
