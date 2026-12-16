@@ -81,10 +81,12 @@ def main():
 
     args.variants = ["dw_k3_eca_in"]
     args.seed = opts.seed
+    args.skip_existing = not args.force
     args.skip_linear_probe = args.exact_epoch_centroids = True
     name = f"v{opts.train}_d{opts.draw if opts.train != 1000 else 0}_s{opts.seed}"
     args.out_dir = args.out_dir.parent / "experiment_7" / name
     args.out_plots_dir = args.out_plots_dir.parent / "experiment_7" / name
+    args.out_dir.mkdir(parents=True, exist_ok=True)
     args.out_plots_dir.mkdir(parents=True, exist_ok=True)
     small = restrict(cache, selected)
     device = exp6.resolve_device(args.device, uses_conv=True)
