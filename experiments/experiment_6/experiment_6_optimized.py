@@ -1016,6 +1016,9 @@ def run_rope_experiment(
     run_idx: int = 1,
     total_runs: int = 1,
     samples_per_epoch: Optional[int] = None,
+    block_factory=RoPEResidualConv1DBlock,
+    benchmark=None,
+    experiment="experiment_6",
 ) -> Dict[str, Any]:
     use_es = args.patience > 0
     run_stem = build_rope_run_stem(cfg, args)
@@ -1102,7 +1105,7 @@ def run_rope_experiment(
         fp32_math=cfg.rope_fp32,
     ).to(device)
     rope.prewarm_cache(max_seq_len=max_seq_len, device=device, compute_dtype=compute_dtype)
-    conv_block = RoPEResidualConv1DBlock(
+    conv_block = block_factory(
         embed_dim=EMBED_DIM,
         eca_mode=cfg.eca_mode,
         eca_kernel_size=cfg.eca_kernel_size,
@@ -1671,7 +1674,7 @@ def run_rope_experiment(
         final_conv_state = {k: v.detach().cpu().clone() for k, v in conv_block.state_dict().items()}
         final_head_state = {k: v.detach().cpu().clone() for k, v in head.state_dict().items()}
 
-    final_conv_block = RoPEResidualConv1DBlock(
+    final_conv_block = block_factory(
         embed_dim=EMBED_DIM,
         eca_mode=cfg.eca_mode,
         eca_kernel_size=cfg.eca_kernel_size,
@@ -1760,6 +1763,12 @@ def run_rope_experiment(
         )
         final_tr_cent = compute_centroids_from_encoded(z_tr, y_tr, n_classes)
 
+    measurements = {}
+    if benchmark is not None:
+        measurements = benchmark(
+            final_active_eval, final_enc_eval, val_csr, eval_bs, compute_dtype,
+            eff_eval_max_tokens, val_dev_csr, final_tr_cent, final_head_state["weight"], z_va, y_va,
+        )
     final_va_cent = compute_centroids_from_encoded(z_va, y_va, n_classes)
     final_tr_sim = final_tr_cent @ final_tr_cent.T
     final_va_sim = final_va_cent @ final_va_cent.T
@@ -1835,7 +1844,7 @@ def run_rope_experiment(
         torch.save(
             {
                 "source_embedder": out_ckpt.name,
-                "experiment": "experiment_6",
+                "experiment": experiment,
                 "variant_id": cfg.variant_id,
                 "loss_key": "cosface",
                 "conv_config": cfg.conv_config,
@@ -1917,8 +1926,9 @@ def run_rope_experiment(
     conv_cfg_dict = final_conv_block.config_dict()
     eca_k_eff = conv_cfg_dict["eca_kernel_size"]
     summary_record: Dict[str, Any] = {
+        **measurements,
         "split_stats": split_stats,
-        "experiment": "experiment_6",
+        "experiment": experiment,
         "variant_id": cfg.variant_id,
         "run_stem": run_stem,
         "loss_key": "cosface",
@@ -1970,7 +1980,7 @@ def run_rope_experiment(
         "conv1d_config": conv_cfg_dict,
         "head_state_dict": final_head.cpu().state_dict(),
         "train_centroids": final_tr_cent,
-        "experiment": "experiment_6",
+        "experiment": experiment,
         "variant_id": cfg.variant_id,
         "pooling": cfg.pooling,
         "conv_config": cfg.conv_config,
