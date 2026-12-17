@@ -83,6 +83,7 @@ def main():
     args = base.parse_args()
     args.variants = ["dw_k3_eca_in"]
     args.seed = 42
+    args.skip_existing = True
     args.skip_linear_probe = args.exact_epoch_centroids = True
     args.out_dir = args.out_dir.parent / "experiment_8" / arm
     args.out_plots_dir = args.out_plots_dir.parent / "experiment_8" / arm
