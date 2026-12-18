@@ -129,7 +129,7 @@ def make_notebook_json(
     eca_k = meta["eca_kernel_size"]
     dataset_leaf = dataset_slug.split("/")[-1]
     title_md = (
-        f"# Name That LLM — Experiment #6 RoPE + DWConv1D + ECA (`dw_k3_eca_in`, k={eca_k}) Inference\n\n"
+        f"# Name That LLM — {meta['experiment']} RoPE + DWConv1D + ECA (`dw_k3_eca_in`, k={eca_k}) Inference\n\n"
         f"- **Architecture**: `nn.Embedding(151665, 768)` -> `RoPE(base={rope_cfg['base']}, layout={rope_cfg['layout']})` "
         f"-> `x_rope + ECA({eca_mode}, k={eca_k})(GELU(DWConv1d(768, k=3, pad=1, groups=768)(x_rope)))` -> `Mean Pool` -> `L2 Norm`\n"
         f"- **Checkpoint**: `{meta['source_checkpoint']}` (Best Ep `{meta['best_epoch']}`)\n"
@@ -497,7 +497,7 @@ def main() -> None:
 
     meta = {
         "tag": "cosface_rope_dw_k3_eca_in",
-        "experiment": "experiment_6",
+        "experiment": ckpt.get("experiment", "experiment_6"),
         "source_checkpoint": ckpt_path.name,
         "loss_key": str(ckpt["loss_key"]),
         "conv_config": str(ckpt["conv_config"]),
