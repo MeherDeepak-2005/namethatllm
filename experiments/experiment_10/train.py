@@ -74,6 +74,7 @@ def main():
     args = base.parse_args()
     args.variants = ["dw_k3_eca_in"]
     args.seed = 42
+    args.skip_existing = False
     args.dtype = "bf16" if torch.cuda.is_bf16_supported() else "fp16"
     args.skip_linear_probe = args.exact_epoch_centroids = True
     args.eval_max_tokens = 262144
