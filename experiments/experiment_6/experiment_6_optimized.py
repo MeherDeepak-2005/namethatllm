@@ -1018,6 +1018,7 @@ def run_rope_experiment(
     samples_per_epoch: Optional[int] = None,
     block_factory=RoPEResidualConv1DBlock,
     freeze_embedding=False,
+    save_each_epoch=False,
     benchmark=None,
     loss_fn=compute_cosface_loss,
     experiment="experiment_6",
@@ -1656,6 +1657,24 @@ def run_rope_experiment(
         else:
             note = ""
 
+        if save_each_epoch:
+            folder = args.out_dir / "epochs"
+            folder.mkdir(exist_ok=True)
+            path = folder / f"epoch_{epoch:02d}.pt"
+            tmp = path.with_suffix(".partial")
+            torch.save(dict(epoch=epoch, best_epoch=best_epoch, metrics=rec,
+                            models=models, vocab_size=vocab_size, seed=args.seed,
+                            active_token_ids=active_token_ids.cpu(),
+                            active_weight=active_weight.detach().cpu(),
+                            encoder=seq_encoder_raw.state_dict(),
+                            config=conv_block.config_dict(), rope_base=cfg.rope_base,
+                            rope_layout=cfg.rope_layout, head=head.state_dict(),
+                            train_centroids=prev_tr_cent, optimizer=optimizer.state_dict(),
+                            rng_batch=rng_batch.bit_generator.state,
+                            torch_rng=torch.get_rng_state(),
+                            cuda_rng=torch.cuda.get_rng_state() if is_cuda else None), tmp)
+            tmp.replace(path)
+            print(f"Saved {path} ({path.stat().st_size / 2**20:.1f} MiB)", flush=True)
         _print_epoch_row(rec, note)
         epochs_ran = epoch
 

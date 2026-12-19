@@ -7,6 +7,7 @@ import sys
 
 import torch
 from torch import nn
+from torch.nn import functional as F
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "experiment_10"))
 from train import base, benchmark
@@ -26,11 +27,24 @@ class Transformer(nn.Module):
         self.output = nn.Sequential(nn.LayerNorm(512), nn.Linear(512, embed_dim))
 
     def forward(self, x, mask, lengths):
-        padding = ~mask[:, 0].bool()
-        h = self.project(x.transpose(1, 2))
+        from torch.nn.attention.varlen import varlen_attn
+        # Gather valid tokens once. Cumulative offsets isolate each passage.
+        valid = mask[:, 0].bool()
+        offsets = F.pad(valid.sum(1).cumsum(0, dtype=torch.int32), (1, 0))
+        h = self.project(x.transpose(1, 2)[valid])
+        limit = x.shape[-1]
         for layer in self.layers:
-            h = layer(h, src_key_padding_mask=padding)
-        return self.output(h).transpose(1, 2) * mask
+            attn = layer.self_attn
+            qkv = F.linear(layer.norm1(h), attn.in_proj_weight, attn.in_proj_bias)
+            q, k, v = qkv.view(-1, 3, 8, 64).unbind(1)
+            context = varlen_attn(q, k, v, offsets, offsets, limit, limit)
+            h = h + layer.dropout1(attn.out_proj(context.reshape(-1, 512)))
+            ff = layer.dropout(F.gelu(layer.linear1(layer.norm2(h))))
+            h = h + layer.dropout2(layer.linear2(ff))
+        output = self.output(h)
+        padded = output.new_zeros((*valid.shape, output.shape[-1]))
+        padded[valid] = output
+        return padded.transpose(1, 2)
 
     def num_parameters(self):
         return sum(p.numel() for p in self.parameters())
@@ -38,7 +52,7 @@ class Transformer(nn.Module):
     def config_dict(self):
         return dict(architecture="transformer", layers=6, heads=8, width=512,
                     feedforward=2048, dropout=0.1, eca_kernel_size=None,
-                    frozen_random_embedding=True, eca_num_parameters=0,
+                    packed_attention=True, attention_dropout=0.0, frozen_random_embedding=True, eca_num_parameters=0,
                     num_parameters=self.num_parameters())
 
 
@@ -67,7 +81,7 @@ def main():
     dev = base.preload_device_csrs(cache, torch.device("cuda"))
     record = base.run_rope_experiment(
         cfg, args, cache, dev_csrs=dev, benchmark=benchmark, experiment="experiment_11",
-        block_factory=Transformer, freeze_embedding=True)
+        block_factory=Transformer, freeze_embedding=True, save_each_epoch=True)
     record["source_sha"] = subprocess.check_output(["git", "rev-parse", "HEAD"], text=True).strip()
     record["frozen_lookup_verified"] = True
     (args.out_plots_dir / "results.json").write_text(json.dumps(record, indent=2, default=str))
