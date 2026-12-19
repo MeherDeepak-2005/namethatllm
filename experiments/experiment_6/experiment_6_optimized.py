@@ -1018,6 +1018,7 @@ def run_rope_experiment(
     samples_per_epoch: Optional[int] = None,
     block_factory=RoPEResidualConv1DBlock,
     freeze_embedding=False,
+    initial_embedding=None,
     save_each_epoch=False,
     benchmark=None,
     loss_fn=compute_cosface_loss,
@@ -1090,6 +1091,11 @@ def run_rope_experiment(
 
     torch.manual_seed(args.seed)
     embedder = nn.Embedding(vocab_size, EMBED_DIM)
+    if initial_embedding is not None:
+        if initial_embedding.shape != embedder.weight.shape or initial_embedding.dtype != torch.float32:
+            raise ValueError("Unexpected embedding dimensions or dtype")
+        with torch.no_grad():
+            embedder.weight.copy_(initial_embedding)
     active_weight = nn.Parameter(
         embedder.weight.data[active_token_ids].clone().to(device)
     )
