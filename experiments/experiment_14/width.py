@@ -1,6 +1,7 @@
 """Run from repo root on Colab after scripts/training_csv.py restore."""
 import gc
 import json
+import os
 from pathlib import Path
 import statistics
 import subprocess
@@ -61,7 +62,9 @@ def main():
     args.eval_max_tokens = 65536
     cache = base.load_or_build_passage_cache("prompt_group", .2, 42, True)
     dev = base.preload_device_csrs(cache, torch.device("cuda"))
-    for width in (768, 1536, 256, 512, 3072):
+    widths = (768, 1536, 256, 512, 3072)
+    start = int(os.environ.get("START_WIDTH", widths[0]))
+    for width in widths[widths.index(start):]:
         base.EMBED_DIM = width
         args.max_tokens_per_microbatch = min(131072, 100663296 // width)
         args.out_dir = Path("models/experiment_14") / str(width)
