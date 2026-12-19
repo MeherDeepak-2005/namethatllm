@@ -1016,6 +1016,8 @@ def run_rope_experiment(
     run_idx: int = 1,
     total_runs: int = 1,
     samples_per_epoch: Optional[int] = None,
+    block_factory=RoPEResidualConv1DBlock,
+    freeze_embedding=False,
     benchmark=None,
     loss_fn=compute_cosface_loss,
     experiment="experiment_6",
@@ -1090,6 +1092,8 @@ def run_rope_experiment(
     active_weight = nn.Parameter(
         embedder.weight.data[active_token_ids].clone().to(device)
     )
+    if freeze_embedding:
+        active_weight.requires_grad_(False)
     max_seq_len = int(
         max(
             (train_csr["offsets"][1:] - train_csr["offsets"][:-1]).max().item(),
@@ -1105,7 +1109,7 @@ def run_rope_experiment(
         fp32_math=cfg.rope_fp32,
     ).to(device)
     rope.prewarm_cache(max_seq_len=max_seq_len, device=device, compute_dtype=compute_dtype)
-    conv_block = RoPEResidualConv1DBlock(
+    conv_block = block_factory(
         embed_dim=EMBED_DIM,
         eca_mode=cfg.eca_mode,
         eca_kernel_size=cfg.eca_kernel_size,
@@ -1129,7 +1133,7 @@ def run_rope_experiment(
         seed=args.seed,
     ).to(device)
 
-    emb_head_decay: List[nn.Parameter] = [active_weight, head.weight]
+    emb_head_decay: List[nn.Parameter] = [head.weight] if freeze_embedding else [active_weight, head.weight]
     param_groups: List[Dict[str, Any]] = [
         {"params": emb_head_decay, "lr": cfg.lr, "weight_decay": cfg.weight_decay}
     ]
@@ -1595,7 +1599,7 @@ def run_rope_experiment(
                 gn_t = torch.nn.utils.clip_grad_norm_(all_opt_params, args.grad_clip)
                 grad_norm_sum_t.add_(gn_t.detach().float())
             else:
-                grad_norm_sum_t.add_(active_weight.grad.detach().float().norm())
+                grad_norm_sum_t.add_((head.weight if freeze_embedding else active_weight).grad.detach().float().norm())
 
             if use_grad_scaler:
                 scaler.step(optimizer)
@@ -1674,7 +1678,7 @@ def run_rope_experiment(
         final_conv_state = {k: v.detach().cpu().clone() for k, v in conv_block.state_dict().items()}
         final_head_state = {k: v.detach().cpu().clone() for k, v in head.state_dict().items()}
 
-    final_conv_block = RoPEResidualConv1DBlock(
+    final_conv_block = block_factory(
         embed_dim=EMBED_DIM,
         eca_mode=cfg.eca_mode,
         eca_kernel_size=cfg.eca_kernel_size,
@@ -1690,6 +1694,9 @@ def run_rope_experiment(
     final_head.load_state_dict(final_head_state)
     final_head.eval()
 
+    if freeze_embedding:
+        initial = embedder.weight.detach()[active_token_ids]
+        assert torch.equal(initial, final_active_cpu) and torch.equal(initial, active_weight.detach().cpu())
     del active_weight, conv_block, seq_encoder, seq_encoder_raw, optimizer, head
     empty_device_cache(device)
 
